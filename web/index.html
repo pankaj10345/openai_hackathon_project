@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EduPulse • Socratic Voice Tutor</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient"></div>
+    <main class="layout">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">EduPulse Hackathon v1</p>
+          <h1>The Evolving Socratic Voice Tutor</h1>
+          <p class="subtitle">
+            Multimodal reasoning with intent routing, MemEvolve memory, and a live Logic-Trace HUD.
+          </p>
+        </div>
+        <div class="status">
+          <span id="status-dot" class="dot idle"></span>
+          <span id="status-text">Idle</span>
+        </div>
+      </header>
+
+      <section class="grid">
+        <div class="card">
+          <h2>Session Control</h2>
+          <div class="row">
+            <div class="field">
+              <label>Session ID</label>
+              <input id="session-id" type="text" placeholder="Not started" readonly />
+            </div>
+            <div class="field">
+              <label>Student Level</label>
+              <input id="student-level" type="text" placeholder="Grade 10 / Intro Calc" />
+            </div>
+          </div>
+          <div class="row actions">
+            <button id="start-session" class="primary">Start Session</button>
+            <button id="send-turn">Send Turn</button>
+            <button id="end-session" class="ghost">End Session</button>
+          </div>
+
+          <div class="panel media">
+            <h3>Media Controls</h3>
+            <div class="row actions">
+              <button id="start-voice">Start Voice</button>
+              <button id="stop-voice" class="ghost">Stop Voice</button>
+              <button id="start-camera">Enable Camera</button>
+              <button id="stop-camera" class="ghost">Disable Camera</button>
+            </div>
+            <div class="row">
+              <div class="status-chip">
+                <span class="label">Mic</span>
+                <span id="mic-status" class="value">Off</span>
+              </div>
+              <div class="status-chip">
+                <span class="label">Camera</span>
+                <span id="cam-status" class="value">Off</span>
+              </div>
+            </div>
+            <video id="camera-feed" autoplay playsinline muted></video>
+            <p class="hint">Voice uses the browser Speech Recognition API. Camera stays local only.</p>
+          </div>
+
+          <div class="field">
+            <label>Problem Prompt</label>
+            <input id="problem" type="text" placeholder="Solve: 2x - 3 = 9" />
+          </div>
+
+          <div class="field">
+            <label>Student Transcript</label>
+            <textarea id="transcript" rows="4" placeholder="I think we add 3 to both sides..."></textarea>
+          </div>
+
+          <div class="field checkbox">
+            <input id="include-peer" type="checkbox" />
+            <label for="include-peer">Include Peer Agent</label>
+          </div>
+
+          <h3>Emotion Vector</h3>
+          <div class="sliders">
+            <div class="slider">
+              <label>Valence</label>
+              <input id="valence" type="range" min="-1" max="1" step="0.1" value="0" />
+              <span id="valence-val">0.0</span>
+            </div>
+            <div class="slider">
+              <label>Arousal</label>
+              <input id="arousal" type="range" min="0" max="1" step="0.1" value="0.4" />
+              <span id="arousal-val">0.4</span>
+            </div>
+            <div class="slider">
+              <label>Confusion</label>
+              <input id="confusion" type="range" min="0" max="1" step="0.1" value="0.2" />
+              <span id="confusion-val">0.2</span>
+            </div>
+            <div class="slider">
+              <label>Frustration</label>
+              <input id="frustration" type="range" min="0" max="1" step="0.1" value="0.1" />
+              <span id="frustration-val">0.1</span>
+            </div>
+            <div class="slider">
+              <label>Engagement</label>
+              <input id="engagement" type="range" min="0" max="1" step="0.1" value="0.6" />
+              <span id="engagement-val">0.6</span>
+            </div>
+            <div class="slider">
+              <label>Confidence</label>
+              <input id="confidence" type="range" min="0" max="1" step="0.1" value="0.4" />
+              <span id="confidence-val">0.4</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Live Output</h2>
+          <div class="output-grid">
+            <div>
+              <p class="label">Action</p>
+              <p id="action" class="value">—</p>
+            </div>
+            <div>
+              <p class="label">Intent</p>
+              <p id="intent" class="value">—</p>
+            </div>
+            <div>
+              <p class="label">Memory Context</p>
+              <p id="memory" class="value">—</p>
+            </div>
+            <div>
+              <p class="label">Soft Pivot</p>
+              <p id="pivot" class="value">—</p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Tutor Response</h3>
+            <p id="tutor-response" class="response">Awaiting input.</p>
+          </div>
+
+          <div class="panel">
+            <h3>Reasoning Steps</h3>
+            <ul id="reasoning-steps"></ul>
+          </div>
+
+          <div class="panel">
+            <h3>Logic Trace (HUD JSON)</h3>
+            <pre id="logic-trace">{}</pre>
+          </div>
+
+          <div class="panel">
+            <h3>Peer Agent</h3>
+            <p id="peer-message" class="response muted">No peer message.</p>
+          </div>
+
+          <div class="panel metrics">
+            <h3>Metrics</h3>
+            <div class="output-grid">
+              <div>
+                <p class="label">Reasoning Ratio</p>
+                <p id="metric-reasoning" class="value">—</p>
+              </div>
+              <div>
+                <p class="label">Gap Rate</p>
+                <p id="metric-gap" class="value">—</p>
+              </div>
+              <div>
+                <p class="label">Socratic Purity</p>
+                <p id="metric-socratic" class="value">—</p>
+              </div>
+              <div>
+                <p class="label">Frustration Resolved</p>
+                <p id="metric-frustration" class="value">—</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Memory Preview</h3>
+            <pre id="memory-preview">[]</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

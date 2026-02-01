@@ -34,6 +34,13 @@ python -m app.main
 Server + frontend will run on `http://localhost:8080`.
 
 The demo UI uses manual transcript input and Emotion Vector sliders so you can test the pipeline without realtime audio.
+Voice (speech-to-text) uses the browser Speech Recognition API (Chrome recommended), and camera preview runs locally in-browser.
+
+If you see OpenAI client attribute errors, upgrade dependencies:
+
+```bash
+pip install --upgrade -r requirements.txt
+```
 
 ## Endpoints
 
